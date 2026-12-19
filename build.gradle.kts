@@ -1,10 +1,10 @@
 // ---------------------------------------------------------------------------
-// mca-rcc — pure-Java Fabric client mod, retargeted to Minecraft 26.2.
+// mca-rcc — pure-Java Fabric client mod, retargeted to Minecraft 26.3.
 //
 // 26.x uses Mojang official mappings (Yarn + Intermediary were discontinued
 // after 1.21.11), so this build uses the NON-remapping Loom plugin
 // (net.fabricmc.fabric-loom). Consequences vs the old yarn setup:
-//   - mappings come from loom.officialMojangMappings()
+//   - the game ships with Mojang names, so no mappings dependency is needed
 //   - fabric-loader / fabric-api use plain implementation(), not modImplementation()
 //   - the packaged artifact is `jar`, not `remapJar`; include() still works
 //     and its jar-in-jar deps are attached to `jar`.
@@ -72,16 +72,16 @@ java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
 tasks.test { useJUnitPlatform() }
 
 // ---------------------------------------------------------------------------
-// OpenRPC spec generation (unchanged): Schema.java is the single source of
-// truth for the JSON-RPC surface. Emits ../proto/mca-rcc-openrpc.json.
+// Generate the bundled OpenRPC schema inside this project's build directory.
 // ---------------------------------------------------------------------------
+val openRpcDirectory = layout.buildDirectory.dir("generated/openrpc")
 val generateOpenRpc = tasks.register<JavaExec>("generateOpenRpc") {
-    description = "Emit ../proto/mca-rcc-openrpc.json from Schema.java."
+    description = "Generate the bridge's bundled OpenRPC schema."
     group = "build"
     classpath = sourceSets["main"].compileClasspath +
             files(tasks.named("compileJava").get().outputs.files)
     mainClass.set("com.btone.c.schema.Schema")
-    val out = file("../proto/mca-rcc-openrpc.json")
+    val out = openRpcDirectory.get().file("btone-openrpc.json").asFile
     args(out.absolutePath)
     inputs.files(sourceSets["main"].java.srcDirs.flatMap {
         fileTree(it).matching { include("**/schema/**") }
@@ -90,12 +90,9 @@ val generateOpenRpc = tasks.register<JavaExec>("generateOpenRpc") {
     dependsOn("compileJava")
 }
 
-sourceSets["main"].resources.srcDir(file("../proto"))
+sourceSets["main"].resources.srcDir(openRpcDirectory)
 tasks.named<ProcessResources>("processResources") {
     dependsOn(generateOpenRpc)
-    filesMatching("mca-rcc-openrpc.json") {
-        name = "btone-openrpc.json"
-    }
     // Expand ${version} in fabric.mod.json only. Scoped by filesMatching so
     // the OpenRPC JSON's `$ref` tokens are left untouched.
     inputs.property("version", project.version)
