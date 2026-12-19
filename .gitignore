@@ -1,0 +1,21 @@
+build/
+.gradle/
+run/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+.idea/
+*.iml
+.DS_Store
+
+# Local build diagnostics and client configuration
+javac.*.args
+btone-bridge.json
+btone-authorized-server.txt
+.env
+.env.*
+
+# Site coordinates, run journals and tool usage
+/agent/mission.json
+/agent/mission.local.json
+/agent/runs/
+/agent/skills/.usage.json

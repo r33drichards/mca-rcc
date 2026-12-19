@@ -1,0 +1,18 @@
+{
+  "home": { "x": 100.5, "z": 100.5 },
+  "chests": [[101, -58, 99], [100, -58, 99]],
+  "craftingTable": [101, -58, 100],
+  "entryColumns": [[99, 98]],
+  "entryPath": [[99.5, 100.5], [99.5, 98.5], [100.5, 98.5]],
+  "corridor": { "x": 100, "z0": 98, "dz": -1, "maxLength": 60 },
+  "branchSpacing": 3,
+  "branchLength": 14,
+  "floorY": -59,
+  "tunnelYs": [-58, -57],
+  "torchEvery": 6,
+  "depositAtSlots": 32,
+  "keep": ["iron_pickaxe", "bread", "torch", "water_bucket", "iron_sword"],
+  "oreRegex": "_ore$|ancient_debris",
+  "forbidden": { "maxX": 94, "minZ": 99, "maxZ": 107 },
+  "maxVeinBlocks": 12
+}
